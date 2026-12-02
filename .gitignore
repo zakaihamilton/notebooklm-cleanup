@@ -4,3 +4,4 @@ dist/
 credentials.json
 .env
 .chrome-profile/
+.DS_Store

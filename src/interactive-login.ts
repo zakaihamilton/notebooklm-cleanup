@@ -113,7 +113,7 @@ export async function findNotebookLMPage(browser: Browser): Promise<Page> {
   for (const context of browser.contexts()) {
     const existingPage = context
       .pages()
-      .find((page) => page.url().includes("notebooklm.google.com"));
+      .find((page: Page) => page.url().includes("notebooklm.google.com"));
 
     if (existingPage) {
       return existingPage;

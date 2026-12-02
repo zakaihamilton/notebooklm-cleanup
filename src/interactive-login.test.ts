@@ -19,6 +19,7 @@ vi.mock("notebooklm-kit", async (importOriginal) => {
   };
 });
 
+import type { ChromeSession } from "./chrome-launcher.js";
 import {
   findNotebookLMPage,
   interactiveBrowserLogin,
@@ -26,6 +27,14 @@ import {
 } from "./interactive-login.js";
 
 const validCookies = `SAPISID=${"x".repeat(50)}; SID=${"y".repeat(50)}`;
+
+function createMockChromeSession(): ChromeSession {
+  return {
+    process: { kill: vi.fn() } as unknown as ChromeSession["process"],
+    debugPort: 9222,
+    profileDir: "/tmp/.chrome-profile",
+  };
+}
 
 function createMockPage({
   url = "https://notebooklm.google.com/",
@@ -72,11 +81,7 @@ describe("interactiveBrowserLogin", () => {
     const page = createMockPage();
     const close = vi.fn(async () => {});
     const stopChromeSession = vi.fn();
-    const launchChrome = vi.fn(async () => ({
-      process: { kill: vi.fn() },
-      debugPort: 9222,
-      profileDir: "/tmp/.chrome-profile",
-    }));
+    const launchChrome = vi.fn(async () => createMockChromeSession());
     const validateCredentials = vi.fn(async () => {});
 
     connectOverCDPMock.mockResolvedValue({
@@ -115,11 +120,7 @@ describe("interactiveBrowserLogin", () => {
   it("uses Playwright CDP connection by default", async () => {
     const page = createMockPage();
     const close = vi.fn(async () => {});
-    const launchChrome = vi.fn(async () => ({
-      process: { kill: vi.fn() },
-      debugPort: 9222,
-      profileDir: "/tmp/.chrome-profile",
-    }));
+    const launchChrome = vi.fn(async () => createMockChromeSession());
 
     connectOverCDPMock.mockResolvedValue({
       contexts: () => [
